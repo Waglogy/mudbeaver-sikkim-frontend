@@ -1,7 +1,7 @@
 # mudbeaversikkim — frontend
 
-Next.js (App Router) website for Mud Beaver Sikkim. Markup, CSS and jQuery/Bootstrap
-plugins are carried over unchanged from the original EJS site.
+Next.js (App Router) website and admin workspace for Mud Beaver Sikkim. The public pages
+started from the original EJS site's markup, CSS and jQuery/Bootstrap plugins.
 
 ## Setup
 
@@ -13,11 +13,20 @@ npm run dev                  # http://localhost:3000
 
 Browser requests to `/api/*` are proxied to `BACKEND_URL` (see `next.config.mjs`).
 Rewrites are resolved at build time, so set `BACKEND_URL` **before** `npm run build`.
+The Docker image takes `BACKEND_URL` and `SITE_URL` as build arguments for the same reason.
 
 - `public/` — original static assets (css, img, js, lib, brochure)
-- `components/` — `Header`, `Footer`, `SiteChrome` (stylesheets + spinner + header),
-  `SiteScripts` (loads the template JS), `ApiForm` (submits forms to the API)
-- `app/(site)/` — site pages; `app/internship-data/` — internship entries table
+- `components/` — page sections, forms and admin panels. Shared pieces: `Header`, `Footer`,
+  `SiteChrome` (stylesheets + spinner + header), `SiteScripts` (loads the template JS),
+  `ApiForm` (submits forms to the API)
+- `app/(site)/` — public pages, including the blog (`/blog/[slug]`) and the private
+  client brief page (`/brief/[token]`)
+- `app/admin/` — admin workspace at `/admin`: team members, blog articles, internship
+  (open/close, pricing, applications), payments, enquiries and client briefs. Accounts
+  are created on the backend (see its README)
+- `lib/` — `api.js` (server-side fetches), `adminApi.js` (admin requests), SEO and blog URL helpers
+
+`/robots.txt` keeps `/admin`, `/api/admin` and `/brief` out of search engines.
 
 ## made with ❤️ by Waglogy.
 
