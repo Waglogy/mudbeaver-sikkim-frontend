@@ -20,13 +20,15 @@ The Docker image takes `BACKEND_URL` and `SITE_URL` as build arguments for the s
   `SiteChrome` (stylesheets + spinner + header), `SiteScripts` (loads the template JS),
   `ApiForm` (submits forms to the API)
 - `app/(site)/` — public pages, including the blog (`/blog/[slug]`) and the private
-  client brief page (`/brief/[token]`)
+  client pages: the brief (`/brief/[token]`) and the design follow-up (`/follow-up/[token]`),
+  which first shows the client what they sent in their brief, then the questions
 - `app/admin/` — admin workspace at `/admin`: team members, blog articles, internship
-  (open/close, pricing, applications), payments, enquiries and client briefs. Accounts
-  are created on the backend (see its README)
+  (open/close, pricing, applications), payments, enquiries, client briefs (each with its
+  follow-up link and answers) and the design follow-up questions. Accounts are created on
+  the backend (see its README)
 - `lib/` — `api.js` (server-side fetches), `adminApi.js` (admin requests), SEO and blog URL helpers
 
-`/robots.txt` keeps `/admin`, `/api/admin` and `/brief` out of search engines.
+`/robots.txt` keeps `/admin`, `/api/admin`, `/brief` and `/follow-up` out of search engines.
 
 ## made with ❤️ by Waglogy.
 

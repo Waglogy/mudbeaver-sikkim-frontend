@@ -129,3 +129,20 @@
 .mb-admin__badge.is-pay-pending{background:#efe9e1;color:#6b5d4d}
 .mb-admin__table-note{padding:.8rem 1rem;margin:0;font-size:.8rem;color:#766858}
 @media(max-width:650px){.mb-admin__pay-summary{grid-template-columns:minmax(0,1fr)}}
+
+/* Design follow-up form: sections with their options nested under them */
+.mb-admin__fu-section{display:grid;gap:.75rem;padding:.75rem;background:#fdfaf6;border:1px solid #e8ded0;border-radius:22px}
+.mb-admin__fu-options{display:grid;gap:.6rem;margin-left:clamp(1rem,5vw,3.5rem)}
+.mb-admin__fu-options .mb-admin__member{padding:.85rem 1rem;border-radius:14px}
+.mb-admin__fu-options h3{margin:0 0 .25rem;font-size:1rem}
+.mb-admin__member>.mb-admin__fu-thumb{flex-shrink:0;width:88px;height:66px;object-fit:cover;border-radius:10px;background:#efe6da}
+span.mb-admin__fu-thumb{display:grid;place-items:center;font-size:.7rem;color:#9a8a77;text-align:center}
+.mb-admin__fu-info{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mb-admin__fu-preview{width:200px;height:150px}
+@media(max-width:650px){.mb-admin__fu-options{margin-left:0}}
+
+/* Client briefs: the design follow-up block on each brief */
+.mb-admin__followup{display:grid;gap:.75rem;padding:1rem 1.25rem;border:1px dashed #d9c4a9;border-radius:14px}
+.mb-admin__followup .mb-admin__app-top{justify-content:flex-start}
+.mb-admin__followup .mb-admin__label{margin:0}
+.mb-admin__followup .mb-admin__share{margin:0}

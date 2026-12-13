@@ -68,6 +68,102 @@ function Share({ brief, onCopied }) {
     )
 }
 
+// The client's design follow-up choices
+function FollowupAnswers({ followup }) {
+    return (
+        <>
+            <dl>
+                {followup.sections.map((section) => (
+                    <div key={section.id}>
+                        <dt>{section.title}</dt>
+                        <dd>
+                            {section.options.length
+                                ? section.options.map((option) => option.title).join(", ")
+                                : section.advise
+                                  ? "Not sure yet, wants advice"
+                                  : "Needed"}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+            {followup.note && (
+                <div className="mb-admin__message">
+                    <p className="mb-admin__label">Client&apos;s note</p>
+                    <p>{followup.note}</p>
+                </div>
+            )}
+        </>
+    )
+}
+
+// Design follow-up for a brief that's in: its own private link to copy or
+// email while it's open, then the client's choices
+function Followup({ brief, busy, onEmail, onReopen, onCopied }) {
+    const url = `${window.location.origin}${brief.followup_link}`
+    const open = brief.status === "submitted" && brief.followup_status === "pending"
+    const [label, badge] =
+        brief.followup_status === "submitted"
+            ? ["Answered", "is-contacted"]
+            : brief.followup
+              ? ["Reopened", "is-reviewed"]
+              : ["Not answered yet", "is-new"]
+    const dates = [
+        brief.followup_emailed_at && `Emailed ${dateFormat.format(new Date(brief.followup_emailed_at))}`,
+        brief.followup_submitted_at && `Answered ${dateFormat.format(new Date(brief.followup_submitted_at))}`,
+    ]
+        .filter(Boolean)
+        .join(" · ")
+    async function copy() {
+        try {
+            await navigator.clipboard.writeText(url)
+            onCopied(`Follow-up link for ${brief.name} copied.`)
+        } catch {
+            onCopied("Couldn't copy automatically. Select the link and copy it.")
+        }
+    }
+    return (
+        <div className="mb-admin__followup">
+            <div className="mb-admin__app-top">
+                <p className="mb-admin__label">Design follow-up</p>
+                <span className={`mb-admin__badge ${badge}`}>{label}</span>
+                {dates && <span className="mb-admin__app-meta">{dates}</span>}
+            </div>
+            {open && (
+                <>
+                    <div className="mb-admin__share">
+                        <input
+                            readOnly
+                            value={url}
+                            aria-label={`Follow-up link for ${brief.name}`}
+                            onFocus={(event) => event.target.select()}
+                        />
+                        <button type="button" onClick={copy}>
+                            Copy link
+                        </button>
+                        <button
+                            type="button"
+                            className="mb-admin__secondary"
+                            disabled={busy}
+                            onClick={onEmail}
+                        >
+                            {brief.followup_emailed_at ? "Email again" : "Email link"}
+                        </button>
+                    </div>
+                    <small>Email sends the link to {brief.answers.email}.</small>
+                </>
+            )}
+            {brief.followup && <FollowupAnswers followup={brief.followup} />}
+            {brief.followup_status === "submitted" && (
+                <div className="mb-admin__actions">
+                    <button className="mb-admin__secondary" disabled={busy} onClick={onReopen}>
+                        Allow follow-up resubmission
+                    </button>
+                </div>
+            )}
+        </div>
+    )
+}
+
 export default function ClientBriefsAdmin({ onUnauthorized }) {
     const [briefs, setBriefs] = useState(null)
     const [draft, setDraft] = useState(null)
@@ -130,6 +226,11 @@ export default function ClientBriefsAdmin({ onUnauthorized }) {
         )
     }
 
+    const replace = (updated) =>
+        setBriefs((list) =>
+            list.map((row) => (row.id === updated.id ? updated : row)),
+        )
+
     const reopen = (brief) =>
         run(
             () =>
@@ -137,11 +238,37 @@ export default function ClientBriefsAdmin({ onUnauthorized }) {
                     method: "POST",
                 }),
             (updated) => {
-                setBriefs((list) =>
-                    list.map((row) => (row.id === updated.id ? updated : row)),
-                )
+                replace(updated)
                 setMessage(
                     `${brief.name} can send the brief again with the same link.`,
+                )
+            },
+        )
+
+    const emailFollowup = (brief) =>
+        run(
+            () =>
+                request(`/client-briefs/${brief.id}/followup/email`, {
+                    method: "POST",
+                }),
+            (updated) => {
+                replace(updated)
+                setMessage(
+                    `Follow-up link emailed to ${updated.answers.email}.`,
+                )
+            },
+        )
+
+    const reopenFollowup = (brief) =>
+        run(
+            () =>
+                request(`/client-briefs/${brief.id}/followup/reopen`, {
+                    method: "POST",
+                }),
+            (updated) => {
+                replace(updated)
+                setMessage(
+                    `${brief.name} can send the follow-up again with the same link.`,
                 )
             },
         )
@@ -358,6 +485,16 @@ export default function ClientBriefsAdmin({ onUnauthorized }) {
                                         />
                                     </>
                                 )}
+                                {(brief.status === "submitted" ||
+                                    brief.followup) && (
+                                    <Followup
+                                        brief={brief}
+                                        busy={busy}
+                                        onEmail={() => emailFollowup(brief)}
+                                        onReopen={() => reopenFollowup(brief)}
+                                        onCopied={setMessage}
+                                    />
+                                )}
                                 <div className="mb-admin__actions">
                                     {deleting === brief.id ? (
                                         <div
@@ -370,7 +507,7 @@ export default function ClientBriefsAdmin({ onUnauthorized }) {
                                                 {brief.attachments?.length
                                                     ? " and its files"
                                                     : ""}
-                                                ? The link will stop working.
+                                                ? Its links will stop working.
                                             </p>
                                             <button
                                                 disabled={busy}
